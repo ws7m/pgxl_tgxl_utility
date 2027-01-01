@@ -18,7 +18,8 @@ from .bandtune import BANDS, STEP_CHOICES_KHZ, BandTuner, TunerView, band_freque
 from .widgets import (AMBER, BG, BLUE, BLUE_DIM, BORDER, DIM, FONT, FONT_BIG, FONT_BOLD, FONT_SMALL,
                       FONT_MONO_SMALL, FONT_SMALL_BOLD, FONT_VALUE, UI_SCALING, GREEN, GREY, ORANGE, PANEL, RED, TEXT, YELLOW,
                       BarMeter, FlatButton,
-                      RelayKnob, Slider, StatusDot, power_ticks, power_zones, swr_ticks, swr_zones)
+                      RelayKnob, Slider, StatusDot, TEMP_MAX_F, TEMP_MIN_F, power_ticks, power_zones,
+                      swr_ticks, swr_zones, temp_ticks, temp_zones)
 
 STALE_AFTER_S = 3.0
 
@@ -233,9 +234,11 @@ class AmpPanel:
         self.id = BarMeter(body, 0, s.pgxl_current_scale_a, self._id_ticks(s.pgxl_current_scale_a),
                            self._id_zones(s.pgxl_current_scale_a))
         self.id_val = _meter_row(body, 2, "Id", self.id)
+        self.temp = BarMeter(body, TEMP_MIN_F, TEMP_MAX_F, temp_ticks(), temp_zones())
+        self.temp_val = _meter_row(body, 3, "TEMP", self.temp)
 
         bottom = tk.Frame(body, bg=PANEL)
-        bottom.grid(row=3, column=0, columnspan=3, sticky="ew", pady=(4, 0))
+        bottom.grid(row=4, column=0, columnspan=3, sticky="ew", pady=(4, 0))
         self.state_lbl = tk.Label(bottom, text="OFFLINE", fg=TEXT, bg=GREY, font=FONT_BOLD,
                                   width=11, pady=3)
         self.state_lbl.pack(side="left")
@@ -282,9 +285,9 @@ class AmpPanel:
         self.oper_btn.set_enabled(connected)
         if not connected:
             self.status = {}
-            for m, start in ((self.pwr, 0), (self.swr, 1.0), (self.id, 0)):
+            for m, start in ((self.pwr, 0), (self.swr, 1.0), (self.id, 0), (self.temp, TEMP_MIN_F)):
                 m.set(start)
-            for v in (self.pwr_val, self.swr_val, self.id_val):
+            for v in (self.pwr_val, self.swr_val, self.id_val, self.temp_val):
                 v.configure(text="--")
             self.state_lbl.configure(text="OFFLINE", bg=GREY, fg=TEXT)
             self.oper_btn.style(text="STANDBY", fg="black", bg=GREY)
@@ -319,9 +322,10 @@ class AmpPanel:
         bands = [f"{p} {b}m" for p, b in (("A", st["band_a"]), ("B", st["band_b"])) if b not in ("", 0)]
         meffa = f"   MEffA {st['meffa']}" if st["meffa"] not in ("", "OFF") else ""
         self.band_lbl.configure(text=("  ".join(bands) + meffa).strip())
-        temp = st["temp_c"]
-        temp_txt = f"{float(temp):.1f} °C" if temp != "" else "-- °C"
-        self.env_lbl.configure(text=f"{temp_txt}  Vdd {st['vdd']}  Vac {st['vac']}")
+        temp_f = st["temp_f"]
+        self.temp.set(TEMP_MIN_F if temp_f is None else temp_f)
+        self.temp_val.configure(text="--" if temp_f is None else f"{temp_f:.0f} °F")
+        self.env_lbl.configure(text=f"Vdd {st['vdd']}  Vac {st['vac']}")
 
 
 class PowerRow:

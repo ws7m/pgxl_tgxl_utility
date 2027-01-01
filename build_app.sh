@@ -76,6 +76,15 @@ rm -rf "dist/Genius Control.app" build/pyinstaller
     --workpath build/pyinstaller --specpath build/pyinstaller --distpath dist \
     genius_control.py
 
+# PyInstaller leaves the bundle version at 0.0.0. Set it from the package, then
+# re-sign (ad hoc), because editing Info.plist invalidates the signature.
+APP="dist/Genius Control.app"
+VERSION=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' geniusctl/__init__.py)
+[ -n "$VERSION" ] || { echo "No __version__ in geniusctl/__init__.py" >&2; exit 1; }
+plutil -replace CFBundleShortVersionString -string "$VERSION" "$APP/Contents/Info.plist"
+plutil -replace CFBundleVersion -string "$VERSION" "$APP/Contents/Info.plist"
+codesign --force --deep --sign - "$APP"
+
 echo
 echo "Built: $(pwd)/dist/Genius Control.app"
 echo "Copy it to /Applications or double-click it from Finder."

@@ -1,6 +1,6 @@
 # Genius Control — TGXL / PGXL network utility
 
-Version 1.0.0 (shown in the window title; set in `geniusctl/__init__.py`).
+Version 1.1.0 (shown in the window title; set in `geniusctl/__init__.py`).
 
 A small desktop app that monitors and controls a **4O3A Tuner Genius XL**, a
 **Power Genius XL** and a **FlexRadio** over the network. It is pure Python with tkinter: no
@@ -83,7 +83,8 @@ Settings are stored in `~/Library/Application Support/GeniusControl` (macOS),
     steps. The TGXL only moves one step per command, about 100 ms each, so after
     a fast drag the dial shows where you are going and the tuner catches up.
     The dials are locked while the tuner runs a tune cycle.
-- *Power Genius XL*: output power, SWR and drain current (Id) meters, the state (STANDBY / IDLE / TRANSMIT_A …), band, temperature, Vdd,
+- *Power Genius XL*: output power, SWR, drain current (Id) and
+  temperature (°F) meters, the state (STANDBY / IDLE / TRANSMIT_A …), band, Vdd,
   Vac, and an **OPERATE / STANDBY** button.
 
 - *FlexRadio*: RF power and tune power sliders (0–100; drag, click, scroll,

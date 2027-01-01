@@ -284,6 +284,21 @@ def swr_zones():
     return [(1.5, GREEN, GREEN_DIM), (2.0, AMBER, AMBER_DIM), (99, RED, RED_DIM)]
 
 
+TEMP_MIN_F, TEMP_MAX_F = 50, 225
+
+
+def temp_ticks():
+    return [(v, str(v)) for v in range(TEMP_MIN_F, TEMP_MAX_F + 1, 25)]
+
+
+def temp_zones():
+    """Amber where the PGXL fans reach maximum (75 °C), red where it shuts down (90 °C).
+
+    Both figures come from a FlexRadio forum post, not from 4O3A documentation.
+    """
+    return [(167, GREEN, GREEN_DIM), (194, AMBER, AMBER_DIM), (999, RED, RED_DIM)]
+
+
 class Slider(tk.Canvas):
     """Horizontal slider drawn to match the bar meters.
 

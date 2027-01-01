@@ -43,6 +43,14 @@ def _float(value, default=0.0) -> float:
         return default
 
 
+def celsius_to_fahrenheit(value) -> float | None:
+    """Degrees F, or None when the device sent no usable reading."""
+    try:
+        return float(value) * 9 / 5 + 32
+    except (TypeError, ValueError):
+        return None
+
+
 def _int(value, default=0) -> int:
     try:
         return int(float(value))
@@ -200,7 +208,7 @@ class PowerGeniusClient(GeniusClient):
             "swr": return_loss_to_swr(raw.get("swr", NO_RF_RETURN_LOSS)),
             "id_a": _float(raw.get("id")),
             "peak_id_a": _float(raw.get("peakid")),
-            "temp_c": raw.get("temp", ""),
+            "temp_f": celsius_to_fahrenheit(raw.get("temp")),  # sent in °C
             "vdd": raw.get("vdd", ""),
             "vac": raw.get("vac", ""),
             "band_a": raw.get("bandA", ""),

@@ -90,6 +90,16 @@ class TunerDecodeTests(unittest.TestCase):
         self.assertFalse(st["bypass"])
 
 
+class AmpDecodeTests(unittest.TestCase):
+    def test_temperature_is_converted_to_fahrenheit(self):
+        decode = PowerGeniusClient(queue.Queue()).decode_status
+        self.assertAlmostEqual(decode({"temp": "22.6"})["temp_f"], 72.68)
+        self.assertEqual(decode({"temp": 100})["temp_f"], 212)
+        self.assertEqual(decode({"temp": 0})["temp_f"], 32)
+        for missing in ({}, {"temp": ""}, {"temp": "N/A"}):
+            self.assertIsNone(decode(missing)["temp_f"])
+
+
 class SimulatorRoundTrip(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
